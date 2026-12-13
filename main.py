@@ -139,20 +139,21 @@ def inject_snow():
     components.html("""
     <script>
     (function() {
-        const doc = window.parent.document;
-        const old = doc.getElementById('snow-canvas');
-        if (old) old.remove();
-        if (doc.getElementById('snow-canvas-v2')) return;
+        const win = window.parent;
+        const doc = win.document;
+        const old2 = doc.getElementById('snow-canvas-v2');
+        if (old2) old2.remove();
+        if (doc.getElementById('snow-canvas-v3')) return;
         const canvas = doc.createElement('canvas');
-        canvas.id = 'snow-canvas-v2';
+        canvas.id = 'snow-canvas-v3';
         canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:999999;';
         doc.body.appendChild(canvas);
         const ctx = canvas.getContext('2d');
-        let w = canvas.width = window.parent.innerWidth;
-        let h = canvas.height = window.parent.innerHeight;
-        window.parent.addEventListener('resize', () => {
-            w = canvas.width = window.parent.innerWidth;
-            h = canvas.height = window.parent.innerHeight;
+        let w = canvas.width = win.innerWidth;
+        let h = canvas.height = win.innerHeight;
+        win.addEventListener('resize', () => {
+            w = canvas.width = win.innerWidth;
+            h = canvas.height = win.innerHeight;
         });
         const flakes = Array.from({length: 35}, () => ({
             x: Math.random() * w,
@@ -162,8 +163,9 @@ def inject_snow():
             vx: Math.random() * 16 - 8,
             alpha: Math.random() * 0.4 + 0.3
         }));
-        let last = performance.now();
+        let last = win.performance.now();
         function loop(now) {
+            if (!doc.getElementById('snow-canvas-v3')) return;
             const dt = Math.min((now - last) / 1000, 0.05);
             last = now;
             ctx.clearRect(0, 0, w, h);
@@ -179,9 +181,9 @@ def inject_snow():
                 ctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha + ')';
                 ctx.fillText('❄', f.x, f.y);
             }
-            requestAnimationFrame(loop);
+            win.requestAnimationFrame(loop);
         }
-        requestAnimationFrame(loop);
+        win.requestAnimationFrame(loop);
     })();
     </script>
     """, height=0)
@@ -197,6 +199,7 @@ st.markdown("## Решение задачи Коши методом Рунге �
 
 with st.sidebar:
     st.header("Параметры задачи")
+    inject_snow()
     preset_name = st.selectbox(
         "Режим / готовый пример:",
         list(PRESETS.keys()),
