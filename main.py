@@ -6,30 +6,50 @@ import sympy as sp
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, convert_xor
 import matplotlib.pyplot as plt
 
-st.set_page_config(page_title="Метод Рунге — Кутты", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="РК4 для систем ОДУ", layout="wide", initial_sidebar_state="auto")
 
 st.markdown("""
 <style>
-section[data-testid="stSidebar"] {
-    min-width: 430px !important;
-    max-width: 430px !important;
-    width: 430px !important;
+@media (min-width: 769px) {
+    section[data-testid="stSidebar"] {
+        min-width: 430px !important;
+        max-width: 430px !important;
+        width: 430px !important;
+    }
+    [data-testid="stSidebarHeader"],
+    [data-testid="stSidebarCollapseButton"],
+    [data-testid="collapsedControl"] {
+        display: none !important;
+    }
+    [data-testid="stSidebarUserContent"] {
+        padding-top: 1.2rem !important;
+    }
+    .block-container {
+        padding-top: 1.6rem !important;
+    }
 }
-[data-testid="stSidebarHeader"],
-[data-testid="stSidebarCollapseButton"],
-[data-testid="collapsedControl"] {
-    display: none !important;
+@media (max-width: 768px) {
+    .block-container {
+        padding-top: 2.8rem !important;
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+    }
 }
-[data-testid="stSidebarUserContent"] {
-    padding-top: 1.2rem !important;
+header[data-testid="stHeader"] {
+    pointer-events: none !important;
+}
+header[data-testid="stHeader"] button,
+header[data-testid="stHeader"] a {
+    pointer-events: auto !important;
+}
+#snow-canvas-v4 {
+    pointer-events: none !important;
+    touch-action: none !important;
 }
 div[data-baseweb="select"] span,
 div[data-baseweb="popover"] li {
     white-space: normal !important;
     line-height: 1.3 !important;
-}
-.block-container {
-    padding-top: 1.6rem !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -141,12 +161,12 @@ def inject_snow():
     (function() {
         const win = window.parent;
         const doc = win.document;
-        const old2 = doc.getElementById('snow-canvas-v2');
-        if (old2) old2.remove();
-        if (doc.getElementById('snow-canvas-v3')) return;
+        const old3 = doc.getElementById('snow-canvas-v3');
+        if (old3) old3.remove();
+        if (doc.getElementById('snow-canvas-v4')) return;
         const canvas = doc.createElement('canvas');
-        canvas.id = 'snow-canvas-v3';
-        canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:999999;';
+        canvas.id = 'snow-canvas-v4';
+        canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;touch-action:none;z-index:999999;';
         doc.body.appendChild(canvas);
         const ctx = canvas.getContext('2d');
         let w = canvas.width = win.innerWidth;
@@ -155,7 +175,8 @@ def inject_snow():
             w = canvas.width = win.innerWidth;
             h = canvas.height = win.innerHeight;
         });
-        const flakes = Array.from({length: 35}, () => ({
+        const count = w < 768 ? 18 : 35;
+        const flakes = Array.from({length: count}, () => ({
             x: Math.random() * w,
             y: Math.random() * h,
             size: Math.random() * 8 + 10,
@@ -165,7 +186,7 @@ def inject_snow():
         }));
         let last = win.performance.now();
         function loop(now) {
-            if (!doc.getElementById('snow-canvas-v3')) return;
+            if (!doc.getElementById('snow-canvas-v4')) return;
             const dt = Math.min((now - last) / 1000, 0.05);
             last = now;
             ctx.clearRect(0, 0, w, h);
@@ -193,9 +214,7 @@ if "vars_str" not in st.session_state:
     st.session_state["preset_select"] = list(PRESETS.keys())[0]
     apply_preset(st.session_state["preset_select"])
 
-inject_snow()
-
-st.markdown("## Решение задачи Коши методом Рунге — Кутты")
+st.markdown("## Решение систем ОДУ методом Рунге — Кутты 4-го порядка")
 
 with st.sidebar:
     st.header("Параметры задачи")
@@ -283,7 +302,7 @@ with st.sidebar:
     elif mode == MODE_STEADY:
         eps = st.number_input("Порог стационарности ε:", value=0.001, min_value=1e-9, format="%.6g")
 
-    show_euler = st.checkbox("Наложить метод Эйлера (для сравнения точности)", value=False)
+    show_euler = st.checkbox("Наложить метод Эйлера (для сравнения точности)", value=False, key="show_euler")
 
 
 if any(not eq.strip() for eq in eq_inputs):
@@ -614,9 +633,9 @@ def style_ax(ax):
 with tab_plots:
     opt1, opt2 = st.columns(2)
     with opt1:
-        split_plots = st.checkbox("Отдельные графики для каждой переменной", value=False)
+        split_plots = st.checkbox("Отдельные графики для каждой переменной", value=False, key="split_plots")
     with opt2:
-        use_log_y = st.checkbox("Логарифмическая шкала |y| (удобно при «взрыве»)", value=False)
+        use_log_y = st.checkbox("Логарифмическая шкала |y| (удобно при «взрыве»)", value=False, key="use_log_y")
 
     if not split_plots:
         fig, ax = plt.subplots(figsize=(10, 4.3), dpi=150)
