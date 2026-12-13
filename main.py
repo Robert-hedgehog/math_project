@@ -6,7 +6,7 @@ import sympy as sp
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, convert_xor
 import matplotlib.pyplot as plt
 
-st.set_page_config(page_title="РК4 для систем ОДУ", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="Метод Рунге — Кутты", layout="wide", initial_sidebar_state="auto")
 
 st.markdown("""
 <style>
@@ -214,7 +214,7 @@ if "vars_str" not in st.session_state:
     st.session_state["preset_select"] = list(PRESETS.keys())[0]
     apply_preset(st.session_state["preset_select"])
 
-st.markdown("## Решение систем ОДУ методом Рунге — Кутты 4-го порядка")
+st.markdown("## Решение задачи Коши методом Рунге — Кутты")
 
 with st.sidebar:
     st.header("Параметры задачи")
@@ -267,8 +267,8 @@ with st.sidebar:
 
     with st.expander("Доступные функции и синтаксис"):
         st.markdown("""
-        Названия функций пишите **строчными буквами** (`sin`, а не `Sin`):
         - **Операции:** `+`, `-`, `*`, `/`, степень `^` или `**`
+        - **Дробные числа:** пишутся через **точку**
         - **Степени, корни, логарифмы:**
           - `sqrt(x)` — квадратный корень $\\sqrt{x}$
           - `exp(x)` — экспонента $e^x$
