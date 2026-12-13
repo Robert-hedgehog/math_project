@@ -6,7 +6,7 @@ import sympy as sp
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, convert_xor
 import matplotlib.pyplot as plt
 
-st.set_page_config(page_title="РК4 для систем ОДУ", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Метод Рунге — Кутты", layout="wide", initial_sidebar_state="expanded")
 
 st.markdown("""
 <style>
@@ -193,7 +193,7 @@ if "vars_str" not in st.session_state:
 
 inject_snow()
 
-st.markdown("## Решение систем ОДУ методом Рунге — Кутты 4-го порядка")
+st.markdown("## Решение задачи Коши методом Рунге — Кутты")
 
 with st.sidebar:
     st.header("Параметры задачи")
